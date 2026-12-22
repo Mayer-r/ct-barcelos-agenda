@@ -1,0 +1,96 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // E-mail do professor MASTER (o mesmo do config.js), em minúsculas.
+    function masterEmail() { return "seu-email@gmail.com"; }
+
+    function logado()     { return request.auth != null; }
+    function meuEmail()   { return request.auth.token.email.lower(); }
+    function verificado() { return logado() && request.auth.token.email_verified == true; }
+    function isMaster()   { return verificado() && meuEmail() == masterEmail(); }
+    // Professor = master ou alguém que o master cadastrou em "professores".
+    function isProfessor() {
+      return isMaster()
+        || (verificado() && exists(/databases/$(database)/documents/professores/$(meuEmail())));
+    }
+
+    // Lista de professores: só o master cadastra e remove.
+    match /professores/{email} {
+      allow read: if isProfessor() || (logado() && meuEmail() == email);
+      allow write: if isMaster();
+    }
+
+    // Aulas: todos os logados veem; professores criam, alteram e excluem.
+    // Aula particular: o aluno entra se houver vaga, ou sai da própria reserva.
+    match /aulas/{aulaId} {
+      allow read: if logado();
+      allow create, delete: if isProfessor();
+      allow update: if isProfessor() || (logado() && resource.data.get("tipo", "mista") == "particular"
+        && (entrarPrimeiro() || entrar() || sair() || sairUltimo() || sairLegado()));
+
+      function antes()  { return resource.data.get("reservas", []); }
+      function depois() { return request.resource.data.get("reservas", []); }
+      function soReservas() { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(["reservas"]); }
+
+      // Primeiro aluno: escolhe o formato entre os que o professor ofereceu.
+      function entrarPrimeiro() {
+        let f = request.resource.data.get("formato", null);
+        return resource.data.get("precos", null) != null
+          && antes().size() == 0
+          && resource.data.get("reservadaPor", null) == null
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["reservas", "formato", "vagas"])
+          && depois() == [request.auth.uid]
+          && f in ["individual", "dupla", "trio"]
+          && resource.data.precos.get(f, 0) > 0
+          && request.resource.data.vagas == (f == "individual" ? 1 : (f == "dupla" ? 2 : 3));
+      }
+      // Próximos alunos: entram no formato já escolhido, até completar as vagas.
+      function entrar() {
+        return soReservas()
+          && (antes().size() > 0 || resource.data.get("precos", null) == null)
+          && resource.data.get("reservadaPor", null) == null
+          && !(request.auth.uid in antes())
+          && request.auth.uid in depois()
+          && depois().hasAll(antes())
+          && depois().size() == antes().size() + 1
+          && depois().size() <= resource.data.get("vagas", 1);
+      }
+      function sair() {
+        return soReservas()
+          && request.auth.uid in antes()
+          && !(request.auth.uid in depois())
+          && depois().hasAll(antes().removeAll([request.auth.uid]))
+          && depois().size() == antes().size() - 1;
+      }
+      // Último aluno saindo: a aula volta a ficar livre para escolher o formato.
+      function sairUltimo() {
+        return resource.data.get("precos", null) != null
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["reservas", "formato", "vagas"])
+          && antes() == [request.auth.uid]
+          && depois().size() == 0
+          && request.resource.data.get("formato", null) == null
+          && request.resource.data.get("vagas", null) == null;
+      }
+      // Reservas feitas na versão anterior do app (um aluno só).
+      function sairLegado() {
+        return request.resource.data.diff(resource.data).affectedKeys().hasOnly(["reservadaPor", "reservadaEm"])
+          && resource.data.get("reservadaPor", null) == request.auth.uid
+          && request.resource.data.get("reservadaPor", null) == null;
+      }
+    }
+
+    // Cada aluno lê e escreve só a própria ficha; os professores leem todas.
+    match /alunos/{uid} {
+      allow read: if logado() && (request.auth.uid == uid || isProfessor());
+      allow write: if logado() && request.auth.uid == uid
+        && request.resource.data.nome is string && request.resource.data.nome.size() <= 60
+        && request.resource.data.telefone is string && request.resource.data.telefone.size() <= 20;
+    }
+
+    // Mensagem do WhatsApp e valores padrão das aulas particulares: só professores.
+    match /config/{docId} {
+      allow read, write: if isProfessor();
+    }
+  }
+}

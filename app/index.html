@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CT Barcelos · Treinos</title>
+<meta name="theme-color" content="#14161B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CT Barcelos">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF1F6; --surface:#FFFFFF; --ink:#14161B; --muted:#5B6270; --line:#D6DBE4;
+  --blue:#1E5DCC; --blue-ink:#FFFFFF; --blue-soft:#E3ECFB;
+  --red:#C2302A; --red-soft:#FBE7E6; --wa:#128C4A;
+  --display:"Big Shoulders Display","Arial Narrow","Roboto Condensed",Impact,sans-serif;
+  --body:"Barlow","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F1218; --surface:#191E27; --ink:#EEF1F6; --muted:#9AA3B2; --line:#2B3240;
+    --blue:#4F86EC; --blue-ink:#0B1020; --blue-soft:#1B2A47; --red:#E3605A; --red-soft:#3A1E1E; --wa:#3FBF77;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F1218; --surface:#191E27; --ink:#EEF1F6; --muted:#9AA3B2; --line:#2B3240;
+  --blue:#4F86EC; --blue-ink:#0B1020; --blue-soft:#1B2A47; --red:#E3605A; --red-soft:#3A1E1E; --wa:#3FBF77;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.45;-webkit-font-smoothing:antialiased}
+img{max-width:100%}
+.wrap{max-width:640px;margin:0 auto;padding:20px 16px 48px}
+header.top{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.logo{width:64px;height:70px;flex:none;background:#fff;border-radius:12px;padding:5px;display:grid;place-items:center;border:1px solid var(--line)}
+.logo img{width:100%;height:100%;object-fit:contain}
+.top h1{font-family:var(--display);font-weight:900;font-size:2.1rem;line-height:.95;margin:0;letter-spacing:.01em}
+.top p{margin:4px 0 0;color:var(--muted);font-size:.95rem}
+.top .grow{flex:1;min-width:0}
+h2{font-family:var(--display);font-weight:800;font-size:1.55rem;margin:28px 0 10px;line-height:1}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+label{display:block;font-weight:600;font-size:.92rem;margin:0 0 5px}
+input[type=text],input[type=tel],input[type=date],input[type=time],input[type=number],textarea{
+  width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{min-height:110px;resize:vertical}
+input:focus,textarea:focus{outline:none;border-color:var(--blue)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{margin-bottom:14px}
+.hint{color:var(--muted);font-size:.88rem;margin:4px 0 0}
+button,.btn{font:inherit;font-weight:700;border-radius:10px;border:1.5px solid transparent;padding:10px 16px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;line-height:1.2}
+button:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.primary{background:var(--blue);color:var(--blue-ink)}
+.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.wa{background:var(--wa);color:#fff}
+.danger{background:transparent;color:var(--red);border-color:var(--red)}
+.danger.solid{background:var(--red);color:#fff}
+.small{padding:7px 12px;font-size:.92rem}
+.link{background:none;border:none;color:var(--blue);padding:4px 0;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{background:var(--bg);color:var(--ink);border-color:var(--line);padding:8px 12px;font-size:.95rem}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.status{font-weight:600;margin:10px 0 0;min-height:1.4em}
+.status.ok{color:var(--wa)} .status.err{color:var(--red)}
+
+/* Fight card rows */
+.card{display:grid;grid-template-columns:76px 1fr;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:10px}
+.date{background:var(--ink);color:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 4px;text-align:center;border-right:5px solid var(--blue)}
+.date .d{font-family:var(--display);font-weight:900;font-size:2.4rem;line-height:.9}
+.date .w{font-size:.85rem;font-weight:600;opacity:.85;margin-top:3px}
+.date .m{font-size:.75rem;opacity:.7}
+.card.past{opacity:.6}
+.body{padding:12px 14px;min-width:0}
+.title{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.hora{font-family:var(--display);font-weight:800;font-size:1.6rem;line-height:1}
+.nome{font-weight:600;color:var(--muted)}
+.counts{display:flex;gap:8px;margin:8px 0 0;flex-wrap:wrap}
+.chip{font-size:.88rem;font-weight:700;border-radius:999px;padding:3px 10px}
+.chip.vai{background:var(--blue-soft);color:var(--blue)}
+.chip.nao{background:var(--red-soft);color:var(--red)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.who{margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:.95rem}
+.who h4{margin:0 0 4px;font-size:.88rem}
+.who ul{margin:0;padding:0;list-style:none}
+.who li{padding:2px 0;overflow-wrap:anywhere}
+.who .vai h4{color:var(--blue)} .who .nao h4{color:var(--red)}
+.empty{color:var(--muted);text-align:center;padding:28px 12px;border:1.5px dashed var(--line);border-radius:14px}
+
+/* RSVP corners */
+.rsvp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.rsvp button{padding:12px 8px;font-size:1rem;background:transparent}
+.rsvp .v{border-color:var(--blue);color:var(--blue)}
+.rsvp .n{border-color:var(--red);color:var(--red)}
+.rsvp .v[aria-pressed="true"]{background:var(--blue);color:var(--blue-ink)}
+.rsvp .n[aria-pressed="true"]{background:var(--red);color:#fff}
+
+/* Modal */
+.modal{position:fixed;inset:0;background:rgba(10,12,18,.55);display:flex;align-items:flex-end;justify-content:center;z-index:20;padding-top:env(safe-area-inset-top,0px)}
+.modal[hidden]{display:none}
+.sheet{background:var(--surface);width:100%;max-width:640px;max-height:92%;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom,0px))}
+@media(min-width:700px){.modal{align-items:center}.sheet{border-radius:18px}}
+.sheet h3{font-family:var(--display);font-weight:800;font-size:1.5rem;margin:0}
+.sheethead{display:flex;justify-content:space-between;align-items:start;gap:10px;margin-bottom:12px}
+.walist{list-style:none;padding:0;margin:14px 0 0}
+.walist li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.walist .info{flex:1;min-width:0}
+.walist .info b{display:block;overflow-wrap:anywhere}
+.walist .info span{color:var(--muted);font-size:.9rem}
+.sent{color:var(--wa);font-weight:700;font-size:.9rem}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px}
+.hidden{display:none!important}
+@media (max-width:420px){.who{grid-template-columns:1fr}.row{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:no-preference){.card{transition:opacity .2s}}
+
+.login{max-width:420px;margin:8vh auto 0;text-align:center}
+.login .logo{width:110px;height:120px;margin:0 auto 16px}
+.login h1{font-family:var(--display);font-weight:900;font-size:2.4rem;line-height:.95;margin:0 0 6px}
+.login .panel{text-align:left;margin-top:22px}
+.gbtn{width:100%;background:var(--surface);color:var(--ink);border-color:var(--line);padding:12px}
+.sep{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.9rem;margin:16px 0}
+.sep::before,.sep::after{content:"";flex:1;height:1px;background:var(--line)}
+.full{width:100%}
+.install{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--blue-soft);color:var(--ink);border-radius:12px;padding:10px 12px;margin-bottom:16px;font-size:.95rem}
+.topbtns{display:flex;gap:14px;justify-content:flex-end;flex-wrap:wrap}
+
+/* iPhone: campos de data/hora respeitam a largura */
+.field,.row>*{min-width:0}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;min-height:46px;text-align:left}
+input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:left}
+
+.chip.tipo{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.chip.part{background:var(--ink);color:var(--surface)}
+.chip.livre{background:var(--blue-soft);color:var(--blue)}
+.reserva{margin-top:12px}
+.reserva button{width:100%;padding:12px 8px;font-size:1rem}
+.reserva .minha{background:var(--blue);color:var(--blue-ink)}
+.ocupada{display:block;text-align:center;padding:12px 8px;border:1.5px dashed var(--line);border-radius:10px;color:var(--muted);font-weight:700}
+
+.lembrete{background:var(--ink);color:var(--surface);border-radius:14px;padding:14px 16px;margin:14px 0 0;border-left:6px solid var(--blue)}
+.lembrete p{margin:0;font-weight:600;font-size:1.05rem}
+.lembrete .big{font-family:var(--display);font-weight:900;font-size:1.7rem;line-height:1;display:block;margin-bottom:4px}
+.lembrete .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.lembrete .acts button{padding:12px 8px}
+.lembrete .sim{background:var(--blue);color:var(--blue-ink)}
+.lembrete .nao{background:transparent;color:var(--surface);border-color:rgba(255,255,255,.4)}
+.lembrete.ok{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-left:6px solid var(--wa)}
+.lembrete.ok p{color:var(--wa)}
+.conf{color:var(--wa);font-weight:700}
+
+.chip.fem{background:#F6E3EF;color:#9B2C6B}
+.preco{font-family:var(--display);font-weight:800;font-size:1.25rem;line-height:1;margin-top:8px}
+.preco small{font-family:var(--body);font-weight:600;font-size:.85rem;color:var(--muted)}
+.vagas{font-weight:700;font-size:.92rem;color:var(--muted);margin-top:4px}
+.reslist{list-style:none;padding:0;margin:10px 0 0}
+.reslist li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.proflist{list-style:none;padding:0;margin:14px 0 0}
+.proflist li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.proflist .info{flex:1;min-width:0}
+.proflist .info b{display:block;overflow-wrap:anywhere}
+.proflist .info span{color:var(--muted);font-size:.9rem;overflow-wrap:anywhere}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chip.fem{background:#3A1E30;color:#F09CCB}}
+:root[data-theme="dark"] .chip.fem{background:#3A1E30;color:#F09CCB}
+
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.row3>*{min-width:0}
+label.sub{font-weight:500;font-size:.85rem;color:var(--muted)}
+.opcoes{display:grid;gap:8px;margin-top:12px}
+.opcoes button{display:flex;justify-content:space-between;align-items:baseline;gap:10px;width:100%;padding:12px 14px;background:var(--surface);color:var(--ink);border-color:var(--blue);text-align:left}
+.opcoes button b{font-family:var(--display);font-weight:800;font-size:1.15rem;white-space:nowrap}
+.opcoes button small{font-weight:500;color:var(--muted)}
+.precos{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:.92rem;color:var(--muted)}
+.precos b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap" id="telaLogin" hidden>
+  <div class="login">
+    <div class="logo"><img src="icons/logo.png" alt="Centro de Treinamento Barcelos"></div>
+    <h1>Treinos de Muay Thai</h1>
+    <p class="hint" style="margin:0">Centro de Treinamento Barcelos</p>
+    <div class="panel">
+      <button class="btn gbtn" id="btnGoogle"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Entrar com Google</button>
+      <div class="sep">ou com e-mail</div>
+      <div class="field"><label for="lEmail">E-mail</label><input type="text" inputmode="email" id="lEmail" autocomplete="email"></div>
+      <div class="field"><label for="lSenha">Senha</label><input type="password" id="lSenha" autocomplete="current-password" style="width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px"></div>
+      <button class="primary full" id="btnEntrar">Entrar</button>
+      <div style="display:flex;justify-content:space-between;margin-top:8px;gap:10px;flex-wrap:wrap">
+        <button class="link" id="btnCriarConta">Criar conta</button>
+        <button class="link" id="btnEsqueci">Esqueci a senha</button>
+      </div>
+      <p class="status" id="stLogin" role="status"></p>
+    </div>
+  </div>
+</div>
+<div class="wrap" id="telaApp" hidden>
+  <header class="top">
+    <div class="logo"><img alt="Centro de Treinamento Barcelos" src="icons/logo.png"></div>
+    <div class="grow">
+      <h1>Treinos de Muay Thai</h1>
+      <p id="sub">Carregando…</p>
+    </div>
+  </header>
+
+  <div id="semAcesso" class="empty hidden"></div>
+  <div id="installBar" class="install hidden"><span id="installTxt">Instale o app no seu celular.</span><button class="primary small" id="btnInstalar">Instalar</button></div>
+
+  <!-- PROFESSOR -->
+  <section id="professor" class="hidden">
+    <div class="topbtns"><button class="link" id="verAluno">Ver como aluno</button><button class="link sair">Sair</button></div>
+    <h2 style="margin-top:4px">Criar aula</h2>
+    <form class="panel" id="formAula" onsubmit="return false">
+      <div class="field">
+        <label for="fNome">Nome da aula</label>
+        <input type="text" id="fNome" value="Muay Thai" maxlength="60">
+      </div>
+      <div class="field">
+        <label>Tipo de aula</label>
+        <div class="seg" role="group" aria-label="Tipo de aula">
+          <button type="button" data-tipo="mista" aria-pressed="true">Coletiva mista</button>
+          <button type="button" data-tipo="feminina" aria-pressed="false">Coletiva feminina</button>
+          <button type="button" data-tipo="particular" aria-pressed="false">Particular</button>
+        </div>
+        <p class="hint" id="tipoHint">Turma aberta: vários alunos podem marcar presença.</p>
+      </div>
+      <div id="partOpts" class="hidden">
+        <label>Valor por aluno em cada formato (R$)</label>
+        <div class="row3">
+          <div class="field"><label for="pIndividual" class="sub">Individual</label><input type="text" inputmode="decimal" id="pIndividual" placeholder="150,00"></div>
+          <div class="field"><label for="pDupla" class="sub">Dupla</label><input type="text" inputmode="decimal" id="pDupla" placeholder="90,00"></div>
+          <div class="field"><label for="pTrio" class="sub">Trio</label><input type="text" inputmode="decimal" id="pTrio" placeholder="70,00"></div>
+        </div>
+        <p class="hint" style="margin:-6px 0 14px">O primeiro aluno que reservar escolhe o formato. Deixe em branco o formato que não quiser oferecer. O app lembra os últimos valores.</p>
+      </div>
+      <div class="field">
+        <label>Quando</label>
+        <div class="seg" role="group" aria-label="Frequência">
+          <button type="button" data-modo="unica" aria-pressed="true">Data única</button>
+          <button type="button" data-modo="semanal" aria-pressed="false">Toda semana</button>
+        </div>
+      </div>
+      <div id="modoUnica" class="row">
+        <div class="field"><label for="fData">Data</label><input type="date" id="fData"></div>
+        <div class="field"><label for="fHora">Horário</label><input type="time" id="fHora" value="19:00"></div>
+      </div>
+      <div id="modoSemanal" class="hidden">
+        <div class="field">
+          <label>Dias da semana</label>
+          <div class="seg" id="dias" role="group" aria-label="Dias da semana">
+            <button type="button" data-dia="1" aria-pressed="false">Seg</button>
+            <button type="button" data-dia="2" aria-pressed="false">Ter</button>
+            <button type="button" data-dia="3" aria-pressed="false">Qua</button>
+            <button type="button" data-dia="4" aria-pressed="false">Qui</button>
+            <button type="button" data-dia="5" aria-pressed="false">Sex</button>
+            <button type="button" data-dia="6" aria-pressed="false">Sáb</button>
+            <button type="button" data-dia="0" aria-pressed="false">Dom</button>
+          </div>
+        </div>
+        <div class="row">
+          <div class="field"><label for="fHora2">Horário</label><input type="time" id="fHora2" value="19:00"></div>
+          <div class="field"><label for="fInicio">A partir de</label><input type="date" id="fInicio"></div>
+        </div>
+        <div class="field" style="max-width:220px">
+          <label for="fSemanas">Por quantas semanas</label>
+          <input type="number" id="fSemanas" min="1" max="26" value="4">
+        </div>
+      </div>
+      <button type="button" class="primary" id="btnCriar">Criar aula</button>
+      <p class="status" id="stCriar" role="status"></p>
+    </form>
+
+    <div id="areaMaster" class="hidden">
+      <h2>Professores</h2>
+      <form class="panel" id="formProf" onsubmit="return false">
+        <div class="row">
+          <div class="field"><label for="prNome">Nome</label><input type="text" id="prNome" maxlength="60"></div>
+          <div class="field"><label for="prEmail">E-mail (de preferência Google)</label><input type="text" inputmode="email" id="prEmail" autocomplete="off"></div>
+        </div>
+        <button type="button" class="primary" id="btnAddProf">Adicionar professor</button>
+        <p class="hint">O professor entra no app com esse e-mail e já cai no painel de professor, com as mesmas permissões que você para aulas e confirmações.</p>
+        <p class="status" id="stProf" role="status"></p>
+        <ul class="proflist" id="listaProfs"></ul>
+      </form>
+    </div>
+
+    <h2>Próximas aulas</h2>
+    <div id="listaProf"></div>
+    <button class="link" id="togglePassadas">Mostrar aulas passadas</button>
+    <div id="listaPassadas" class="hidden" style="margin-top:10px"></div>
+  </section>
+
+  <!-- ALUNO -->
+  <section id="aluno" class="hidden">
+    <div class="topbtns"><button class="link hidden" id="btnVoltarProf">Voltar ao painel do professor</button><button class="link sair">Sair</button></div>
+    <form class="panel hidden" id="formPerfil" onsubmit="return false">
+      <h2 style="margin-top:0">Seus dados</h2>
+      <p class="hint" style="margin:0 0 14px">O professor usa isso para confirmar sua presença pelo WhatsApp.</p>
+      <div class="field"><label for="pNome">Seu nome</label><input type="text" id="pNome" maxlength="60" autocomplete="name"></div>
+      <div class="field"><label for="pTel">WhatsApp com DDD</label><input type="tel" id="pTel" placeholder="(55) 99999-9999" autocomplete="tel"></div>
+      <button type="button" class="primary" id="btnPerfil">Salvar meus dados</button>
+      <button type="button" class="ghost hidden" id="btnCancelPerfil">Cancelar</button>
+      <p class="status" id="stPerfil" role="status"></p>
+    </form>
+    <div id="areaAluno" class="hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+        <p style="margin:0" id="ola"></p>
+        <button class="link" id="editarPerfil">Editar meus dados</button>
+      </div>
+      <div id="lembretes"></div>
+      <h2>Próximas aulas</h2>
+      <div id="listaAluno"></div>
+    </div>
+  </section>
+</div>
+
+<!-- MODAL WHATSAPP -->
+<div class="modal" id="waModal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="waTitulo">
+    <div class="sheethead">
+      <div><h3 id="waTitulo">Confirmar no WhatsApp</h3><p class="hint" id="waAulaTxt" style="margin:4px 0 0"></p></div>
+      <button class="ghost small" id="waFechar">Fechar</button>
+    </div>
+    <label for="waMsg">Mensagem</label>
+    <textarea id="waMsg"></textarea>
+    <p class="hint">Use {nome}, {aula}, {dia} e {hora} — cada aluno recebe com os próprios dados.</p>
+    <div class="toolbar">
+      <span id="waResumo" class="hint" style="margin:0"></span>
+      <a class="btn wa" id="waProximo" target="_blank" rel="noopener">Enviar para o próximo</a>
+    </div>
+    <ul class="walist" id="waLista"></ul>
+  </div>
+</div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
